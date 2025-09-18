@@ -17,6 +17,13 @@ using namespace std;
  * determine whether it is a safe sequence.
  */
 
+/**
+ * TODO: Need update method
+ * Update methods to catch negative number
+ * when calculating the NEED for a process
+ * otherwise the result won't be accurate.
+ */
+
 class homework4 {
     private:
         int al[MAX][MAX],m[MAX][MAX],n[MAX][MAX],avail[MAX];
