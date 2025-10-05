@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Scanner;
 
 /**
@@ -16,8 +17,8 @@ public class PagingApp {
     private static final Scanner scanObj = new Scanner(System.in);                                                /* variable for scanner obj. */
     private static final ArrayList<Integer> pageTable = new ArrayList<>();                                        /* variable for current pages saved. */
     private static final ArrayList<ArrayList<String>> virtualMemory = new ArrayList<>();                          /* variable representing virtual memory. */
-    private static final ArrayList<String> pageFaults = new ArrayList<>();                                        /* variable for page faults. */
-    private static final ArrayList<String> victimFrames = new ArrayList<>();                                      /* variable for victim frames. */
+    private static final ArrayList<String> faultsList = new ArrayList<>();                                        /* variable for page faults. */
+    private static final ArrayList<String> evictedPageList = new ArrayList<>();                                   /* variable for victim pages. */
     private static int physicalFrames;                                                                            /* variable for number of frames. */
     private static int[] refString = null;                                                                        /* variable for reference string. */
     private static boolean isNewAlgo = false;                                                                     /* variable for new algorithm check. */
@@ -50,7 +51,6 @@ public class PagingApp {
                         && !pageTable.contains(refString[i])) {
                     pageTable.add(refString[i]);                                                                  /* vertical list of pages currently saved. */
 
-
                     ArrayList<String> physicalFrame = new ArrayList<>();                                          /* Each frame is placed in row and represented by an ArrayList. */
                     if (i != 0) {
                         int j = 0;
@@ -61,8 +61,8 @@ public class PagingApp {
                     }
                     physicalFrame.add(Integer.toString(refString[i]));
                     virtualMemory.add(physicalFrame);
-                    victimFrames.add(" ");
-                    pageFaults.add("F");
+                    evictedPageList.add(" ");
+                    faultsList.add("F");
 
                 } else if (pageTable.size() == physicalFrames
                         && !pageTable.contains(refString[i])) {                                                    /* Will run paging algorithm to fill in page table. */
@@ -71,20 +71,20 @@ public class PagingApp {
                     } else {
                         executeOptAlgo(i);
                     }
-                    pageFaults.add("F");                                                                           /* Whenever there is a fault. Add letter "F". */
+                    faultsList.add("F");                                                                           /* Whenever there is a fault. Add letter "F". */
                 } else {                                                                                           /* Whenever there is a hit. Add blank space. */
-                    victimFrames.add(" ");
-                    pageFaults.add(" ");
+                    evictedPageList.add(" ");
+                    faultsList.add(" ");
                 }
                 normalizeArray(i);
-                displayInfo();
+                displayResult();
                 i++;
             }
             // Once the app is done running an algorithm it should clear all tables.
             pageTable.clear();
             virtualMemory.clear();
-            pageFaults.clear();
-            victimFrames.clear();
+            faultsList.clear();
+            evictedPageList.clear();
         } while (true);
     }
 
@@ -121,10 +121,10 @@ public class PagingApp {
             try{
                 numFrames = Integer.parseInt(scanObj.nextLine());
                 if(numFrames < 2 || numFrames > 8){
-                    System.err.println("Error: Out of range, enter numbers 2-8.");
+                    System.err.print("\nError: Out of range, enter numbers 2-8: ");
                 }
             } catch(NumberFormatException nfe){
-                System.err.print("Invalid data type.\nEnter a number between 2-8: ");
+                System.err.print("\nInvalid data type.\nEnter a number between 2-8: ");
             }
         }
         physicalFrames = numFrames;
@@ -166,7 +166,7 @@ public class PagingApp {
                         return;
                     default:
                         System.err.println("Invalid input, " +
-                                "select from menu above");
+                                "select only options from menu list");
                         break;
                 }
             } catch (NumberFormatException e) {
@@ -186,7 +186,7 @@ public class PagingApp {
      */
     private static void checkFrames(){
         if (physicalFrames == 0) {
-            System.out.println("\nFirst enter a number for physical frames: ");
+            System.out.println("\nFirst enter a number for physical frames.");
             setN();
         }
     } // end of verify physical frames method
@@ -198,7 +198,7 @@ public class PagingApp {
      */
     private static void checkRefString(){
         if (refString == null){
-            System.out.print("\nYou need to enter a reference string first. ");
+            System.out.print("\nEnter a reference string before executing the algorithm.");
             setRefString();
         }
     } // end of verify ref string method
@@ -215,23 +215,35 @@ public class PagingApp {
         while(true){
             try{
                 String[] userRefString = scanObj.nextLine().split("");
-                if(userRefString.length < physicalFrames || userRefString.length > 20){
-                    System.err.println("Error. "
-                            + "The string has to be equal to\n"
-                            + "the number of physical frames and less than 20 characters.");
-                    System.out.print("\nEnter the reference string: ");
-                    continue;
+                for(String s : userRefString){
+                    if (s.matches(".*[a-zA-Z].*")) {
+                        System.err.print("""
+                            
+                            Error. \
+                            The string cannot
+                            contains any letters. 
+                            Please enter reference string: """);
+                        break;
+                    } else if(userRefString.length < physicalFrames || userRefString.length > 20) {
+                        System.err.print("""
+                            
+                            Error. \
+                            The string has to be equal to
+                            the number of physical frames and less than 20 characters.
+                            Please enter reference string: """);
+                        break;
+                    }
+                    else {
+                        int[] intRefString = new int[userRefString.length];
+                        for(int i = 0; i < userRefString.length; i++){
+                            intRefString[i] = Integer.parseInt(userRefString[i]);
+                        }
+                        refString = intRefString;
+                        return;
+                    }
                 }
-
-                int[] intRefString = new int[userRefString.length];
-                for(int i = 0; i < userRefString.length; i++){
-                    intRefString[i] = Integer.parseInt(userRefString[i]);
-                }
-                refString = intRefString;
-                return;
             } catch(NumberFormatException nfe){
-                System.err.println("Invalid data type. Enter only numbers.");
-                System.out.print("\nEnter the reference string: ");
+                System.err.print("\nInvalid data type. Enter only numbers: ");
             }
         }
     }
@@ -277,7 +289,7 @@ public class PagingApp {
      * add the page to the physical frame list
      */
     private static void displayPageFaults(int victimFrame, int index){
-        victimFrames.add(Integer.toString(victimFrame));
+        evictedPageList.add(Integer.toString(victimFrame));
         int removalIndex = pageTable.indexOf(victimFrame);                                                          /* Check index in current column. */
         pageTable.remove(removalIndex);
         pageTable.add(removalIndex, refString[index]);
@@ -319,26 +331,26 @@ public class PagingApp {
      * The method below will
      * display the page table
      */
-    private static void displayInfo(){
-        printDashedLine();
-        printFormatedString();
-        printDashedLine();
+    private static void displayResult(){
+        printLine();
+        printStringReference();
+        printLine();
         int i = 0;
         while (i < virtualMemory.size()) {
-            printFrameList(i);
+            printFrameNumber(i);
             i++;
         }
-        printDashedLine();
+        printLine();
         printPageFaults();
-        displayVictimFrames();
-        printDashedLine();
+        printEvictedPages();
+        printLine();
     }
 
     /**
      * The method below will print
      * a dashed line
      */
-    private static void printDashedLine(){
+    private static void printLine(){
         int i = 0;
         while (i < (18 + ((refString.length ) * 4))) {
             System.out.print("-");
@@ -351,7 +363,7 @@ public class PagingApp {
      * The method below will
      * display the reference string
      */
-    private static void printFormatedString(){
+    private static void printStringReference(){
         System.out.print("|Reference String | ");
         for (int digit : refString){
             System.out.print(digit + " | ");
@@ -364,10 +376,10 @@ public class PagingApp {
      * @param frameNumber
      * then display each frame with their pages.
      */
-    private static void printFrameList(int frameNumber){
+    private static void printFrameNumber(int frameNumber){
         System.out.print("|Physical frame " + frameNumber + " | ");
-        for (String page : virtualMemory.get(frameNumber)){
-            System.out.print(page + " | ");
+        for (String physicalFrame : virtualMemory.get(frameNumber)){
+            System.out.print(physicalFrame + " | ");
         }
         System.out.println();
     }
@@ -394,7 +406,7 @@ public class PagingApp {
      */
     private static void printPageFaults(){
         System.out.print("|   Page Faults   | ");
-        for(String fault: pageFaults){
+        for(String fault: faultsList){
             System.out.printf(fault + " | ");
         }
         System.out.println();
@@ -405,10 +417,10 @@ public class PagingApp {
      * display the victim list
      * once found by the algorithm
      */
-    private static void displayVictimFrames(){
-        System.out.print("| Victim Frames   | ");
-        for(String frame : victimFrames){
-            System.out.print(frame + " | ");
+    private static void printEvictedPages(){
+        System.out.print("|  Victim Pages   | ");
+        for(String evictedPage : evictedPageList){
+            System.out.print(evictedPage + " | ");
         }
         System.out.println();
     }
