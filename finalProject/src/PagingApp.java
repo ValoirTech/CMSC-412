@@ -104,7 +104,6 @@ public class PagingApp {
                 """;
 
         System.out.print(menu);
-        System.out.print("\nSelect option: ");
     } // end of menu method
 
     /**
@@ -140,34 +139,41 @@ public class PagingApp {
      */
     private static void getUserInput(){
         while(true){
-            displayMenu();
-            String userInput = scanObj.nextLine();
-            switch (userInput) {
-                case "0":
-                    exit = true;
-                    return;
-                case "1":
-                    setN();
-                    break;
-                case "2":
-                    checkFrames();
-                    setRefString();
-                    break;
-                case "3":
-                    checkFrames();
-                    checkRefString();
-                    isNewAlgo = false;
-                    return;
-                case "4":
-                    checkFrames();
-                    checkRefString();
-                    isNewAlgo = true;
-                    return;
-                default:
-                    System.err.println("Invalid input, please select items "
-                            + "from the list only.");
-                    break;
+            try {
+                displayMenu();
+                System.out.print("\nSelect option: ");
+                int userInput = Integer.parseInt(scanObj.nextLine());
+                switch (userInput) {
+                    case 0:
+                        exit = true;
+                        return;
+                    case 1:
+                        setN();
+                        break;
+                    case 2:
+                        checkFrames();
+                        setRefString();
+                        break;
+                    case 3:
+                        checkFrames();
+                        checkRefString();
+                        isNewAlgo = false;
+                        return;
+                    case 4:
+                        checkFrames();
+                        checkRefString();
+                        isNewAlgo = true;
+                        return;
+                    default:
+                        System.err.println("Invalid input, " +
+                                "select from menu above");
+                        break;
+                }
+            } catch (NumberFormatException e) {
+                System.err.println("Invalid input." +
+                        "\nPlease try again.");
             }
+
         }
     }
 
